@@ -1,0 +1,770 @@
+[
+  {
+    "id": "english-interrupt",
+    "locale": "en",
+    "name": "Two blue backpacks",
+    "detail": "English · interrupted question",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "sessionId": "VX00000000000000000000000000000001",
+          "callSid": "CA00000000000000000000000000000001",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "I left my navy rucksack at Harbor Hall.",
+          "last": true
+        },
+        "contains": "outside"
+      },
+      {
+        "send": {
+          "type": "interrupt",
+          "utteranceUntilInterrupt": "What would I see",
+          "durationUntilInterruptMs": 590
+        },
+        "contains": null
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "It has a leaf",
+          "last": false
+        },
+        "contains": null
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "Wait, the front has a fox patch.",
+          "last": true
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "There is an origami crane tucked in there.",
+          "last": true
+        },
+        "contains": "4, 8, 2, 6"
+      },
+      {
+        "send": {
+          "type": "dtmf",
+          "digit": "0"
+        },
+        "contains": "4, 8, 2, 6"
+      }
+    ]
+  },
+  {
+    "id": "mandarin-match",
+    "locale": "zh",
+    "name": "另一個藍色後背包",
+    "detail": "國語 · 核對內袋物品",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "sessionId": "VX00000000000000000000000000000002",
+          "callSid": "CA00000000000000000000000000000002",
+          "customParameters": {
+            "locale": "zh"
+          }
+        },
+        "contains": "遺失了什麼"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "我的深藍色後背包好像忘在會場了。",
+          "last": true
+        },
+        "contains": "外觀"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "上面有個樹葉的布章。",
+          "last": true
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "裡面是一條條紋緞帶。",
+          "last": true
+        },
+        "contains": "7、3、1、5"
+      }
+    ]
+  },
+  {
+    "id": "no-match",
+    "locale": "en",
+    "name": "The missing umbrella",
+    "detail": "English · no matching record",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "sessionId": "VX00000000000000000000000000000003",
+          "callSid": "CA00000000000000000000000000000003",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "Did anyone turn in a yellow umbrella?",
+          "last": true
+        },
+        "contains": "information desk"
+      }
+    ]
+  },
+  {
+    "id": "wrong-detail",
+    "locale": "zh",
+    "name": "內袋線索不符",
+    "detail": "國語 · 轉服務台登記",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "sessionId": "VX00000000000000000000000000000004",
+          "callSid": "CA00000000000000000000000000000004",
+          "customParameters": {
+            "locale": "zh"
+          }
+        },
+        "contains": "遺失了什麼"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "我有個藍色書包，上面繡著狐狸。",
+          "last": true
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "我記得是條紋緞帶。",
+          "last": true
+        },
+        "contains": "服務台"
+      }
+    ]
+  },
+  {
+    "id": "flask",
+    "locale": "en",
+    "name": "The marked flask",
+    "detail": "English · a mark under the base",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "sessionId": "VX00000000000000000000000000000005",
+          "callSid": "CA00000000000000000000000000000005",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "I lost my green water bottle with a rubber loop.",
+          "last": true
+        },
+        "contains": "under the base"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "Three dots, all in a row.",
+          "last": true
+        },
+        "contains": "2, 9, 5, 4"
+      }
+    ]
+  },
+  {
+    "id": "quiet-interruption",
+    "locale": "zh",
+    "name": "問題說到一半，電話另一端安靜了",
+    "detail": "國語 · 插話後靜默，重問一次",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "zh"
+          }
+        },
+        "contains": "遺失了什麼"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "我的藍色背包上面有狐狸。"
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "interrupt",
+          "utteranceUntilInterrupt": "您在內袋裡",
+          "durationUntilInterruptMs": 410
+        },
+        "observeMs": 1700,
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "一隻紙鶴。"
+        },
+        "contains": "4、8、2、6"
+      }
+    ]
+  },
+  {
+    "id": "bilingual-handoff",
+    "locale": "en",
+    "name": "One bag, two languages",
+    "detail": "English → Taiwan Mandarin · noisy interruption and protected repeat",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "My blue backpack has a fox patch."
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "interrupt",
+          "utteranceUntilInterrupt": "What small object"
+        },
+        "contains": null
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "um"
+        },
+        "contains": null
+      },
+      {
+        "send": {
+          "type": "dtmf",
+          "digit": "2"
+        },
+        "language": "zh-TW",
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "一隻紙鶴。"
+        },
+        "contains": "4、8、2、6"
+      },
+      {
+        "send": {
+          "type": "interrupt",
+          "utteranceUntilInterrupt": "取件編號，4"
+        },
+        "observeMs": 1700,
+        "contains": "請按零"
+      },
+      {
+        "send": {
+          "type": "dtmf",
+          "digit": "0"
+        },
+        "contains": "4、8、2、6"
+      }
+    ]
+  },
+  {
+    "id": "correct-patch-en",
+    "locale": "en",
+    "name": "Correct the backpack patch · English",
+    "detail": "English · Step through the patch correction and the fresh private check.",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "My navy backpack has a leaf patch."
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "I was wrong about the patch. It was a fox."
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "A paper crane."
+        },
+        "contains": "4, 8, 2, 6"
+      }
+    ]
+  },
+  {
+    "id": "correct-patch-zh",
+    "locale": "zh",
+    "name": "更正背包布章 · 台灣華語",
+    "detail": "台灣華語 · 按 Next event 觀察布章由葉子改為狐狸，內袋仍待核對。",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "zh"
+          }
+        },
+        "contains": "遺失"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "我的藍色背包上有葉子布章。"
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "布章我說錯了，是狐狸。"
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "紙鶴。"
+        },
+        "contains": "4、8、2、6"
+      }
+    ]
+  },
+  {
+    "id": "clarify-correction-en",
+    "locale": "en",
+    "name": "An unspecified correction · English",
+    "detail": "An early pocket answer cannot resolve an unspecified correction.",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "My navy backpack has a leaf patch."
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "I was wrong."
+        },
+        "contains": "Which detail"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "A striped ribbon."
+        },
+        "contains": "Which detail"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "The patch is a fox."
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "A paper crane."
+        },
+        "contains": "4, 8, 2, 6"
+      }
+    ]
+  },
+  {
+    "id": "clarify-correction-zh",
+    "locale": "zh",
+    "name": "只說「我說錯了」 · 台灣華語",
+    "detail": "即使先說出內袋物品，仍須釐清更正哪一項，再核對一次。",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "zh"
+          }
+        },
+        "contains": "遺失"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "我的藍色背包上有葉子布章。"
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "我說錯了。"
+        },
+        "contains": "哪一項"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "條紋緞帶。"
+        },
+        "contains": "哪一項"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "布章是狐狸。"
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "紙鶴。"
+        },
+        "contains": "4、8、2、6"
+      }
+    ]
+  },
+  {
+    "id": "private-equivalent-en",
+    "locale": "en",
+    "name": "Describe it another way · English",
+    "detail": "Listen to the final caller answer, then step through the private check.",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "A navy backpack with a leaf patch.",
+          "last": true
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "It was a little present.",
+          "last": true
+        },
+        "contains": "own words"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": " It was a ribbon with stripes on it.",
+          "last": true
+        },
+        "contains": "7, 3, 1, 5"
+      }
+    ]
+  },
+  {
+    "id": "private-depiction-en",
+    "locale": "en",
+    "name": "A photo in the pocket · English",
+    "detail": "Listen to the final caller answer, then step through the private check.",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "What did you lose"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "A navy backpack with a leaf patch.",
+          "last": true
+        },
+        "contains": "inside pocket"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "It was a little present.",
+          "last": true
+        },
+        "contains": "own words"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": " A photo of a striped ribbon.",
+          "last": true
+        },
+        "contains": "information desk"
+      }
+    ]
+  },
+  {
+    "id": "private-equivalent-zh",
+    "locale": "zh",
+    "name": "換句話說 · 台灣華語",
+    "detail": "先聽最後一段原音，再按 Next event 觀察私人線索核對。",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "zh"
+          }
+        },
+        "contains": "遺失"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "藍色背包，有樹葉布章。",
+          "last": true
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "裡面是一條條紋斷帶",
+          "last": true
+        },
+        "contains": "換個說法"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "那是一條有條紋的絲帶",
+          "last": true
+        },
+        "contains": "7、3、1、5"
+      }
+    ]
+  },
+  {
+    "id": "private-depiction-zh",
+    "locale": "zh",
+    "name": "內袋裡的是照片 · 台灣華語",
+    "detail": "先聽最後一段原音，再按 Next event 觀察私人線索核對。",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "zh"
+          }
+        },
+        "contains": "遺失"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "藍色背包，有樹葉布章。",
+          "last": true
+        },
+        "contains": "內袋"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "裡面是一條條紋斷帶",
+          "last": true
+        },
+        "contains": "換個說法"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "voicePrompt": "那是一張條文斷代的照片",
+          "last": true
+        },
+        "contains": "服務台"
+      }
+    ]
+  },
+  {
+    "id": "read-back-my-description",
+    "locale": "en",
+    "name": "Read back my description · English → 台灣華語",
+    "detail": "Listen to the local WebSocket excerpt, then step through the caller’s correction and the separate number request.",
+    "steps": [
+      {
+        "send": {
+          "type": "setup",
+          "customParameters": {
+            "locale": "en"
+          }
+        },
+        "contains": "Harbor Hall lost and found. This is a fictional demo. What did you lose, and what color was it?"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "I lost my navy backpack"
+        },
+        "contains": "What would I see on the outside that makes yours recognizable?"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "It has a leaf patch"
+        },
+        "contains": "What small object did you leave in the inside pocket?"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "Which details did you hear from me?"
+        },
+        "contains": "I heard a backpack, navy blue, a leaf patch. What small object did you leave in the inside pocket?"
+      },
+      {
+        "send": {
+          "type": "dtmf",
+          "digit": "2"
+        },
+        "contains": "您在內袋裡放了什麼小東西？",
+        "language": "zh-TW"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "不是葉子，是狐狸。"
+        },
+        "contains": "那項資料已更正。您在內袋裡放了什麼小東西？"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "可以跟我核對一下我剛才的描述嗎？"
+        },
+        "contains": "我聽到的是背包、海軍藍、狐狸。您在內袋裡放了什麼小東西？"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "一隻紙鶴。"
+        },
+        "contains": "取件編號，4、8、2、6。請到東門旁的二號櫃檯。"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "你剛才聽到我說了哪些特徵？"
+        },
+        "contains": "我聽到的是背包、海軍藍、狐狸。核對已完成。"
+      },
+      {
+        "send": {
+          "type": "prompt",
+          "last": true,
+          "voicePrompt": "請重複編號。"
+        },
+        "contains": "取件編號，4、8、2、6。請到東門旁的二號櫃檯。"
+      }
+    ]
+  }
+]

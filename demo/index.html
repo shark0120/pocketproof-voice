@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PocketProof · Call replay</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/studio.js"></script></head>
+<body><header><strong>PocketProof</strong><span>Harbor Hall &nbsp;/&nbsp; Lost property</span></header>
+<main><section class="intro"><p class="eyebrow">OFFLINE CALL STUDIO</p>
+<h1>At the lost-property desk</h1><p>Replay a fictional call. Follow the caller’s clues and see exactly when the desk can issue a pickup reference.</p></section>
+
+<div class="layout"><aside><label for="case">Choose a call</label><select id="case"></select><p id="detail"></p>
+<div id="repair-clip" hidden><label for="repair-player">Final caller answer · local synthetic audio</label><audio id="repair-player" controls preload="metadata" style="width:100%"></audio></div>
+<button id="play" disabled>Replay call</button><button class="quiet" id="step" disabled>Next event</button>
+<section class="ticket" aria-live="polite"><h2>Pickup reference</h2><output id="code">— — — —</output><p id="outcome">Awaiting verification</p></section></aside>
+<section class="transcript"><div class="section-head"><h2>Call transcript</h2><output id="status" role="status">Loading</output></div>
+<section class="monitor" aria-label="Live verification state">
+<div class="monitor-head"><h3 id="stage">Waiting for a call</h3><output id="progress">0 / 4</output></div>
+<ul id="clues" aria-label="Locked identifying clues"><li data-slot="kind">Item family</li><li data-slot="color">Color</li><li data-slot="outside">Outside detail</li><li data-slot="privateMark">Private detail</li></ul>
+<dl><dt>Repeat protection</dt><dd id="guard">Waiting for a call</dd><dt>Silence window</dt><dd id="threshold">—</dd><dt>Language history</dt><dd id="languages">—</dd></dl>
+</section>
+<ol id="turns" aria-live="polite"></ol><p id="empty">Choose Replay call to follow the conversation, or advance one event at a time.</p></section></div>
+</main><footer>Synthetic call events · Local WebSocket &nbsp; / &nbsp; Telephone audio is tested separately.</footer></body></html>
