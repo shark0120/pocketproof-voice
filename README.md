@@ -27,9 +27,28 @@ Open http://127.0.0.1:3040/ and choose **Read back my description**, then **Repl
 
 Set `PUBLIC_BASE_URL` to the canonical public HTTPS origin (no path or final slash). Store the owning Twilio account's `TWILIO_AUTH_TOKEN` in your host's secrets. Set `HOST=0.0.0.0` and the host's assigned `PORT`; run `npm start`. Alternatively build the provided Dockerfile and expose its internal port 8080 through a TLS reverse proxy that supports WebSocket upgrades. Production mode serves the voice endpoints and health check.
 
-In the Twilio Console enable ConversationRelay under **Communications → Voice → Settings → Privacy & Security** after the account owner reviews the AI/ML addendum. Use an eligible account with a voice-capable number. Set its **A call comes in** handler to **Webhook**, method **HTTP POST**, targeting the public origin plus `/voice`. If assigning a TwiML App, configure the same Voice Request URL in that app and assign it to the number. The keypad menu submits to `/voice/language`. The resulting TwiML connects to `wss://<your-host>/relay`. Preserve signatures on the two POST routes and the upgrade. STT uses Deepgram Nova-2-General (en-US/zh-TW); TTS uses Google (en-US/cmn-TW). Check provider availability and voice quality with a real phone. [Twilio onboarding](https://www.twilio.com/docs/voice/conversationrelay/onboarding) · [ConversationRelay TwiML](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay)
+In the Twilio Console enable ConversationRelay under **Communications → Voice → Settings → Privacy & Security** after the account owner reviews the AI/ML addendum. Use an eligible account with a voice-capable number. Set its **A call comes in** handler to **Webhook**, method **HTTP POST**, targeting the public origin plus `/voice`. If assigning a TwiML App, configure the same Voice Request URL in that app and assign it to the number. The keypad menu submits to `/voice/language`. Twilio requests `/voice/end` when the relay session is over. The resulting TwiML connects to `wss://<your-host>/relay`. Preserve signatures on the three POST routes and the upgrade. STT uses Deepgram Nova-2-General (en-US/zh-TW); TTS uses Google (en-US/cmn-TW). Check provider availability and voice quality with a real phone. [Twilio onboarding](https://www.twilio.com/docs/voice/conversationrelay/onboarding) · [ConversationRelay TwiML](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay)
 
 With OpenSSL on PATH, run `node scripts/check-deployment.js --local` for a signed, certificate-validated TLS rehearsal using synthetic callers. On a machine holding the authorized production environment, run `node scripts/check-deployment.js --deployed` to exercise the same checks against that deployment. Both commands simulate webhook and WSS messages. A live judge number and end-to-end telephone acceptance are pending as of this source release.
+
+## Understanding free speech with Claude
+
+The desk's own parser runs first. When it finds nothing in an answer about the item, its color or its outside, the server can ask Claude to label that sentence. Set `POCKETPROOF_CLAUDE=1` and provide credentials: `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`. `POCKETPROOF_MODEL` overrides the default `claude-opus-5-6`. The step is off by default.
+
+- Claude returns only labels from a fixed public list. It never receives the catalog, a pickup reference or the private question, and it cannot release an item.
+- Answers to the private question are checked locally and are not sent to Claude. A caller who volunteers a private detail inside an earlier sentence that the parser cannot read would be sending it.
+- A new caller sentence cancels the request. A timeout, refusal or invalid reply leads to the ordinary clarifying question.
+
+Tests use a stand-in for the API. Accuracy and delay with the live model on a phone call have not been measured.
+
+## Call behavior
+
+- Partial transcripts are enabled, so an interrupted question is not repeated while the caller is still talking.
+- About eight seconds of silence brings one prompt. A second silence ends the call at the information desk. A released reference is never read again without being asked.
+- “Goodbye” or 「再見」 ends the call. “Can I speak to a person?” or 「我想找客服」 gives desk directions at any point.
+- Three failed private answers lock private checks for the rest of the call. Starting over does not reset the count.
+
+Speech passes through Twilio and its transcription and voice providers. The application itself does not log transcripts.
 
 ## Implementation and licenses
 
