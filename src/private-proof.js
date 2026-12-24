@@ -4,11 +4,13 @@ import {phrases} from './catalog.js';
 // private detail is a different object. Similar sounds have no special meaning.
 export function privateProof(text) {
   const words=text.replace(/[.!?。！？]+$/u,'').trim()
-    .replace(/^(?:嗯|好)[,，]\s*/u,'')
-    .replace(/^(?:(?:it|that) (?:was|is)|there (?:was|is)|i left|it['’]s)\s+/u,'')
+    .replace(/^(?:(?:um+|uh+|er+|well|so|oh|okay|ok|yes|yeah|like i said|as i said|i said)[,.]?\s+)+/u,'')
+    .replace(/^(?:(?:嗯+|呃+|好|對|对|我說過|我说过)[,，]?\s*)+/u,'')
+    .replace(/^(?:(?:it|that) (?:was|is)|there (?:was|is)|i (?:left|had|put|kept|keep|have)|it['’]s)\s+/u,'')
     .replace(/^(?:那是|我記得是|我记得是|(?:口袋|內袋|内袋)?[裡裏里]面?[是有]|(?:上面|底部)有)/u,'')
-    .replace(/^(?:a |an |the |一[條条隻只個个])/u,'')
-    .replace(/\s+(?:tucked in there|in the (?:inside )?pocket)$/u,'')
+    .replace(/^(?:a |an |the |my |一[條条隻只個个])/u,'')
+    .replace(/^(?:(?:small|little|tiny) |小小的|小的)/u,'')
+    .replace(/\s+(?:tucked in there|in there|inside(?: it)?|in the (?:inside )?pocket)$/u,'')
     .trim();
   for (const [key,aliases] of Object.entries(phrases.privateMark)) {
     if (aliases.includes(words)) return key;

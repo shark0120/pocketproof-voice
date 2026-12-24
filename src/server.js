@@ -4,8 +4,9 @@ import { pathToFileURL } from 'node:url';
 import twilio from 'twilio';
 import { WebSocketServer } from 'ws';
 import { attachRelay } from './relay.js';
-import { menu, connect } from './voice.js';
+import { menu, connect, afterCall } from './voice.js';
 import { semanticKind } from './semantic.js';
+import { claudeClues } from './llm.js';
 
 const demoFiles = new Map([
   ['/', ['../demo/index.html', 'text/html']],
@@ -43,7 +44,7 @@ async function readForm(req) {
   return form;
 }
 
-export function createServer({ demo = false, origin, token, inferKind } = {}) {
+export function createServer({ demo = false, origin, token, inferKind, inferClues, idleMs, spokenMs } = {}) {
   if (!demo && (!token || !origin || new URL(origin).protocol !== 'https:' || new URL(origin).origin !== origin)) {
     throw new Error('Set TWILIO_AUTH_TOKEN and PUBLIC_BASE_URL (HTTPS origin, no path or final slash).');
   }
@@ -69,7 +70,7 @@ export function createServer({ demo = false, origin, token, inferKind } = {}) {
         const [file, type] = demoFiles.get(req.url);
         return respond(res, 200, await readFile(new URL(file, import.meta.url)), type);
       }
-      if (!demo && req.method === 'POST' && ['/voice', '/voice/language'].includes(req.url)) {
+      if (!demo && req.method === 'POST' && ['/voice', '/voice/language', '/voice/end'].includes(req.url)) {
         if (!/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers['content-type'] ?? '')) {
           return respond(res, 415);
         }
@@ -77,7 +78,8 @@ export function createServer({ demo = false, origin, token, inferKind } = {}) {
         if (!twilio.validateRequest(token, req.headers['x-twilio-signature'], base + req.url, form)) {
           return respond(res, 403);
         }
-        return respond(res, 200, req.url === '/voice' ? menu() : connect(base, form.Digits), 'text/xml');
+        return respond(res, 200, req.url === '/voice' ? menu()
+          : req.url === '/voice/end' ? afterCall(form.HandoffData) : connect(base, form.Digits), 'text/xml');
       }
       respond(res, 404);
     } catch { respond(res, 400); }
@@ -91,7 +93,7 @@ export function createServer({ demo = false, origin, token, inferKind } = {}) {
     const allowed = demo ? isLocal(req) : urls.some(url => [url, url + '/'].some(candidate =>
       twilio.validateRequest(token, req.headers['x-twilio-signature'], candidate, {})));
     if (!allowed) return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
-    sockets.handleUpgrade(req, socket, head, ws => attachRelay(ws, inferKind, studio));
+    sockets.handleUpgrade(req, socket, head, ws => attachRelay(ws, inferKind, studio, { inferClues, idleMs, spokenMs }));
   });
   return server;
 }
@@ -101,7 +103,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.env.PORT || 3040);
   const host = demo ? '127.0.0.1' : (process.env.HOST || '127.0.0.1');
   const server = createServer({ demo, origin: process.env.PUBLIC_BASE_URL, token: process.env.TWILIO_AUTH_TOKEN,
-    inferKind: process.env.POCKETPROOF_SEMANTIC === '1' ? semanticKind : undefined });
+    inferKind: process.env.POCKETPROOF_SEMANTIC === '1' ? semanticKind : undefined,
+    inferClues: process.env.POCKETPROOF_CLAUDE === '1' ? claudeClues({ model: process.env.POCKETPROOF_MODEL }) : undefined });
   server.listen(port, host, () => console.log(demo ? `Offline call studio: http://${host}:${server.address().port}` :
     `Voice webhook listening on ${host}:${server.address().port}`));
 }

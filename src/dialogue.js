@@ -21,6 +21,12 @@ const lines = {
     '底部的記號我沒聽清楚。可以換個說法，描述它的樣子嗎？也可以直接說要去服務台。'],
   unmatched: ["I couldn’t verify a match. The information desk by the main entrance can take a lost-item report.",
     '我無法核對到符合的失物。請到大門旁的服務台登記遺失資料。'],
+  staff: ['The staff at the information desk by the main entrance can take over from here. You can also say “start over”.', '請到大門旁的服務台，由現場人員協助您。也可以說「重新開始」。'],
+  locked: ['I can’t check any more private details on this call. The information desk by the main entrance can take a lost-item report.',
+    '這通電話無法再核對私人特徵。請到大門旁的服務台登記遺失資料。'],
+  goodbye: ['Thank you for calling. Goodbye.', '感謝來電，再見。'],
+  silent: ['I can’t hear anyone, so I’ll end the call. The information desk by the main entrance can still help. Goodbye.',
+    '我沒有聽到聲音，先結束通話。需要協助請到大門旁的服務台，再見。'],
   closed: ['You can say “start over” to look for another item.', '查詢其他物品，請說「重新開始」。']
 };
 
@@ -45,11 +51,25 @@ export function isRepeatRequest(raw) {
   return repeatEnglish.test(words) || repeatMandarin.test(words.replaceAll(' ',''));
 }
 const restart = /^(?:(?:please )?(?:start over|start again)|重新開始|重來)[.!?。！？ ]*$/i;
+const goodbyeEnglish = /^(?:(?:ok(?:ay)?|no|great|all right|alright) )*(?:(?:thank you|thanks)(?: (?:so|very) much| a lot)? ?)?(?:(?:that's|that is) (?:all|it|everything) ?)?(?:thank you|thanks|bye|bye bye|goodbye|good bye|have a (?:good|nice) (?:day|night|evening))?$/;
+const goodbyeMandarin = /^(?:好的?|沒有了|沒事了|不用了)*(?:謝謝(?:您|你)?|感謝)?(?:再見|拜拜|掰掰|就這樣)$/;
+export function isGoodbye(raw) {
+  const words = raw.normalize('NFKC').toLowerCase().replaceAll('’',"'").replace(/[,.!?，。！？、]/g,' ').trim().replace(/\s+/g,' ');
+  return (goodbyeEnglish.test(words) && /bye|that's|that is|have a/.test(words)) || goodbyeMandarin.test(words.replaceAll(' ',''));
+}
+const person = /\b(?:speak|talk|connect me|transfer me)(?: (?:to|with))? (?:a |an |the |some)?(?:real |live )?(?:person|human|someone|somebody|one|body|agent|operator|representative|staff(?: member)?)\b|真人|(?:找|轉|跟)(?:接)?(?:客服|人員|專人)/;
+// Doubt about the call, or about the day, is not doubt about the item.
+const callDoubt = /^(?:(?:um+|uh+|hi|hello)[, ]+)*i(?:'m| am) not sure (?:who|where|how|if this is|whether this is)\b[^,.]*[,.]? ?(?:but )/;
+const when = "(?:yesterday|today|last night|this morning|this afternoon|the day before|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day)";
+const dayDoubt = new RegExp(`,?\\s*(?:(?:either|maybe|probably) )?${when} or (?:maybe )?${when}`,'g');
+const privateLimit = 3;
 const uncertain = /\b(?:not|no|nope|without|maybe|might|could be|probably|guess|possibly|either|unsure|or|never|cannot)\b|n['’]t\b|不是|沒有|沒放|不確定|不記得|可能|也許|或|並非|好像是|應該是/i;
 
 export class Call {
   constructor(locale = 'en') {
     this.zh = locale === 'zh';
+    this.privateMisses = 0; // Survives “start over”: guesses are limited per call.
+    this.ended = false;
     this.reset();
   }
   reset() {
@@ -78,6 +98,18 @@ export class Call {
     return this.say(this.line(this.closed ? 'unmatched' : this.privateRetry ? this.retryQuestion() : this.question()));
   }
   say(text) { this.lastReply = text; return text; }
+  farewell(silent = false) { return this.line(silent ? 'silent' : 'goodbye'); }
+  stillThere() {
+    if (this.reference) return this.zh ? '需要重聽，請按零。' : 'Press zero to hear that again.';
+    return (this.zh ? '您還在嗎？' : 'Are you still there? ') + this.lastReply;
+  }
+  // Ask a model only about public clues, and only when the desk's own words found nothing.
+  wantsClues(raw) {
+    const text = raw.normalize('NFKC').toLowerCase().trim();
+    if (this.closed || this.repair || !['kind','color','outside'].includes(this.question())) return false;
+    if (restart.test(text) || deskRequest(text) || isRepeatRequest(text) || person.test(text) || uncertain.test(text)) return false;
+    return !classify(text) && !['color','outside'].some(slot => extract(text, phrases[slot]).length);
+  }
   respondToRequest(intent, awaitingModel=false) {
     if (intent==='number' && this.reference) return this.say(this.pickup());
     if (intent==='desk') {
@@ -112,12 +144,14 @@ export class Call {
   }
   retryQuestion() { return this.facts.kind === 'flask' ? 'retryBase' : 'retryInside'; }
   referPrivate() {
+    this.privateMisses++;
     this.privateRetry = false;
     this.privateReferral = true;
     return this.noMatch();
   }
   clarify() {
     if (!this.repair && ['inside','base'].includes(this.question())) {
+      if (++this.privateMisses >= privateLimit) return this.referPrivate();
       this.privateRetry = true;
       return this.say(this.line(this.retryQuestion()));
     }
@@ -125,7 +159,10 @@ export class Call {
     return this.say(this.line('unclear') + this.line(this.question()));
   }
   hear(raw, suggestedKind = null) {
-    const text = raw.normalize('NFKC').toLowerCase().trim();
+    const text = raw.normalize('NFKC').toLowerCase().trim().replaceAll('’',"'").replace(callDoubt,'').replace(dayDoubt,'');
+    const suggested = typeof suggestedKind === 'string' ? { kind: suggestedKind } : suggestedKind ?? {};
+    if (person.test(text)) return this.say(this.line('staff'));
+    if (this.privateMisses >= privateLimit) return this.say(this.line('locked'));
     if (restart.test(text)) return this.reset();
     const intent=deskRequest(text);
     if (intent) return this.respondToRequest(intent);
@@ -168,7 +205,7 @@ export class Call {
       this.facts = {};
       return this.clarify();
     }
-    const kind = classify(text) ?? suggestedKind;
+    const kind = classify(text) ?? suggested.kind;
     if (kind === 'other') return this.noMatch();
     if (kind && this.facts.kind && this.facts.kind !== kind) this.facts = {};
     const update = kind ? { kind } : {};
@@ -184,6 +221,9 @@ export class Call {
       }
       if (values.length > 1) { this.facts = {}; return this.clarify(); }
       if (values.length) update[slot] = values[0];
+    }
+    for (const slot of ['color','outside']) {
+      if (!atPrivate && !update[slot] && !this.facts[slot] && suggested[slot]) update[slot] = suggested[slot];
     }
     if (!Object.keys(update).length) return this.clarify();
     if (atPrivate && Object.entries(update).every(([key,value])=>this.facts[key]===value)) return this.clarify();
